@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 图书分类Mapper XML映射文件 -->
+<mapper namespace="com.bookmanage.mapper.BookCategoryMapper">
+
+    <!-- 分类结果映射（包含图书数量统计字段） -->
+    <resultMap id="CategoryWithBookCountResultMap" type="com.bookmanage.entity.BookCategory">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="book_count" property="bookCount"/>
+    </resultMap>
+
+    <!-- 查询所有分类并统计每个分类下的图书数量 -->
+    <!-- 使用LEFT JOIN确保即使分类下没有图书也能查询出来 -->
+    <select id="selectAllWithBookCount" resultMap="CategoryWithBookCountResultMap">
+        SELECT
+            bc.id,
+            bc.name,
+            bc.description,
+            bc.create_time,
+            bc.update_time,
+            COUNT(b.id) AS book_count
+        FROM book_category bc
+        LEFT JOIN book b ON bc.id = b.category_id
+        GROUP BY bc.id, bc.name, bc.description, bc.create_time, bc.update_time
+        ORDER BY bc.id ASC
+    </select>
+
+</mapper>

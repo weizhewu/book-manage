@@ -1,0 +1,47 @@
+# ===== Java / Maven =====
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# ===== Node / Vue / Vite =====
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*~
+
+# ===== 环境与密钥（勿提交） =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== IDE / 编辑器 =====
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== 其他 =====
+.cursor/

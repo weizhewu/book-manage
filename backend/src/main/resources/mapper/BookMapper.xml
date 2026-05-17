@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 图书Mapper XML映射文件 -->
+<mapper namespace="com.bookmanage.mapper.BookMapper">
+
+    <!-- 图书结果映射（包含分类名称） -->
+    <resultMap id="BookWithCategoryResultMap" type="com.bookmanage.entity.Book">
+        <id column="id" property="id"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="name" property="name"/>
+        <result column="author" property="author"/>
+        <result column="publisher" property="publisher"/>
+        <result column="isbn" property="isbn"/>
+        <result column="cover" property="cover"/>
+        <result column="description" property="description"/>
+        <result column="total_count" property="totalCount"/>
+        <result column="available_count" property="availableCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="category_name" property="categoryName"/>
+    </resultMap>
+
+    <!-- 分页查询图书列表，关联分类表获取分类名称 -->
+    <!-- 使用动态SQL支持多条件筛选 -->
+    <select id="selectPageWithCategory" resultMap="BookWithCategoryResultMap">
+        SELECT
+            b.id,
+            b.category_id,
+            b.name,
+            b.author,
+            b.publisher,
+            b.isbn,
+            b.cover,
+            b.description,
+            b.total_count,
+            b.available_count,
+            b.status,
+            b.create_time,
+            b.update_time,
+            bc.name AS category_name
+        FROM book b
+        LEFT JOIN book_category bc ON b.category_id = bc.id
+        <where>
+            <!-- 按书名模糊查询 -->
+            <if test="name != null and name != ''">
+                AND b.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <!-- 按作者模糊查询 -->
+            <if test="author != null and author != ''">
+                AND b.author LIKE CONCAT('%', #{author}, '%')
+            </if>
+            <!-- 按分类ID精确查询 -->
+            <if test="categoryId != null">
+                AND b.category_id = #{categoryId}
+            </if>
+            <!-- 按图书状态精确查询 -->
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+</mapper>

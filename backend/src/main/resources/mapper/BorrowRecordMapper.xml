@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 借阅记录Mapper XML映射文件 -->
+<mapper namespace="com.bookmanage.mapper.BorrowRecordMapper">
+
+    <!-- 借阅记录结果映射（包含用户名和图书名） -->
+    <resultMap id="BorrowRecordWithDetailResultMap" type="com.bookmanage.entity.BorrowRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="borrow_time" property="borrowTime"/>
+        <result column="due_time" property="dueTime"/>
+        <result column="return_time" property="returnTime"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="user_name" property="userName"/>
+        <result column="book_name" property="bookName"/>
+    </resultMap>
+
+    <!-- 分页查询借阅记录，关联用户表和图书表获取用户名和图书名 -->
+    <!-- 使用动态SQL支持多条件筛选 -->
+    <select id="selectPageWithDetail" resultMap="BorrowRecordWithDetailResultMap">
+        SELECT
+            br.id,
+            br.user_id,
+            br.book_id,
+            br.borrow_time,
+            br.due_time,
+            br.return_time,
+            br.status,
+            br.remark,
+            br.create_time,
+            br.update_time,
+            u.real_name AS user_name,
+            b.name AS book_name
+        FROM borrow_record br
+        LEFT JOIN user u ON br.user_id = u.id
+        LEFT JOIN book b ON br.book_id = b.id
+        <where>
+            <!-- 按用户ID精确查询 -->
+            <if test="userId != null">
+                AND br.user_id = #{userId}
+            </if>
+            <!-- 按图书名称模糊查询 -->
+            <if test="bookName != null and bookName != ''">
+                AND b.name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <!-- 按借阅状态精确查询 -->
+            <if test="status != null">
+                AND br.status = #{status}
+            </if>
+        </where>
+        ORDER BY br.create_time DESC
+    </select>
+
+    <!-- 查询最近N条借阅记录，关联用户名和图书名 -->
+    <!-- 按借阅时间倒序排列，用于首页展示最新动态 -->
+    <select id="selectRecentRecords" resultMap="BorrowRecordWithDetailResultMap">
+        SELECT
+            br.id,
+            br.user_id,
+            br.book_id,
+            br.borrow_time,
+            br.due_time,
+            br.return_time,
+            br.status,
+            br.remark,
+            br.create_time,
+            br.update_time,
+            u.real_name AS user_name,
+            b.name AS book_name
+        FROM borrow_record br
+        LEFT JOIN user u ON br.user_id = u.id
+        LEFT JOIN book b ON br.book_id = b.id
+        ORDER BY br.borrow_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 按借阅状态统计记录数量 -->
+    <select id="countByStatus" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM borrow_record
+        WHERE status = #{status}
+    </select>
+
+</mapper>

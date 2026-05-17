@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 用户Mapper XML映射文件 -->
+<mapper namespace="com.bookmanage.mapper.UserMapper">
+
+    <!-- 用户结果映射（包含密码字段，用于登录验证） -->
+    <resultMap id="UserResultMap" type="com.bookmanage.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="gender" property="gender"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据用户名查询用户（包含密码字段，用于登录时的密码校验） -->
+    <select id="selectByUsername" resultMap="UserResultMap">
+        SELECT id, username, password, real_name, gender, phone, email, avatar, status, create_time, update_time
+        FROM user
+        WHERE username = #{username}
+    </select>
+
+</mapper>

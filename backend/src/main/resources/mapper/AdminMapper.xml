@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 管理员Mapper XML映射文件 -->
+<mapper namespace="com.bookmanage.mapper.AdminMapper">
+
+    <!-- 管理员结果映射（包含密码字段，用于登录验证） -->
+    <resultMap id="AdminResultMap" type="com.bookmanage.entity.Admin">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据用户名查询管理员（包含密码字段，用于登录时的密码校验） -->
+    <select id="selectByUsername" resultMap="AdminResultMap">
+        SELECT id, username, password, nickname, avatar, phone, email, create_time, update_time
+        FROM admin
+        WHERE username = #{username}
+    </select>
+
+</mapper>
